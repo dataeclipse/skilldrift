@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package + dev tools
+        run: pip install -e ".[dev]"
+      - run: skilldrift --version
+      - run: pytest
+      - name: Demo bundle should report drift
+        run: |
+          set -e
+          skilldrift check examples/drift-demo
+          exit_code=$?
+          if [ "$exit_code" -ne 1 ]; then
+            echo "expected exit code 1, got $exit_code"
+            exit 1
+          fi

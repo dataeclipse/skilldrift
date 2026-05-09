@@ -1,0 +1,7 @@
+---
+description: Shared API ergonomics conventions
+alwaysApply: false
+---
+
+- Return structured JSON problem details (`type`, `title`, `detail`, `instance`).
+- Use `422` with field-level validation issues.
