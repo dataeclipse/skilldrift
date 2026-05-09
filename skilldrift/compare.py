@@ -21,9 +21,11 @@ def render_pair_diff(a: ParsedDoc, b: ParsedDoc, context: int = 3) -> str:
 
 
 def render_description_note(docs: list[ParsedDoc]) -> str | None:
-    pairs = [(d.surface.kind, d.description) for d in docs]
-    unique = {(k, v.strip() if isinstance(v, str) else None) for k, v in pairs}
-    if len(unique) <= 1:
+    values = []
+    for d in docs:
+        v = d.description
+        values.append(v.strip() if isinstance(v, str) else v)
+    if len(set(values)) <= 1:
         return None
 
     rows = []

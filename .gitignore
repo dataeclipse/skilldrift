@@ -1,3 +1,7 @@
+# Disposable clones used for local smoke tests
+/_download_skills/
+/_skilldrift_live/
+
 /.venv/
 /__pycache__/
 /.pytest_cache/
