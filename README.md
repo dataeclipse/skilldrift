@@ -70,6 +70,21 @@ This repository ships a deliberately mismatched pair under `examples/drift-demo/
 skilldrift diff examples/drift-demo
 ```
 
+## Test with real upstream skills (no Claude/Codex apps)
+
+Skills are plain files. Shallow-clone a public pack, materialize into `.claude/skills` + `.cursor/rules`, then run `skilldrift`:
+
+```bash
+git clone --depth 1 https://github.com/addyosmani/agent-skills.git _download_skills
+# If the folder already exists: git -C _download_skills pull --ff-only
+python scripts/materialize_live_skills.py
+# Optional custom output path:
+# python scripts/materialize_live_skills.py path/to/out
+python -m skilldrift check _skilldrift_live
+```
+
+Expect **`code-simplification` to fail** (intentional drift marker) and **`test-driven-development` to pass**.
+
 ## GitHub Actions (example)
 
 ```yaml

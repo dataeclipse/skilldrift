@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import yaml
@@ -57,11 +58,28 @@ def write_bundle(
 
 def main() -> None:
     repo = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(
+        description="Copy real SKILL.md trees into .claude/skills + .cursor/rules for skilldrift smoke tests.",
+    )
+    parser.add_argument(
+        "out_dir",
+        nargs="?",
+        default=None,
+        help="Output directory (default: <repo>/_skilldrift_live)",
+    )
+    args = parser.parse_args()
+
     dl = repo / "_download_skills" / "skills"
-    out = repo / "_skilldrift_live"
+    out = Path(args.out_dir).resolve() if args.out_dir else (repo / "_skilldrift_live")
 
     if not dl.is_dir():
-        raise SystemExit(f"Missing {dl}. Clone addyosmani/agent-skills first.")
+        raise SystemExit(
+            f"Missing {dl}.\n"
+            "Clone once (from repo root):\n"
+            "  git clone --depth 1 https://github.com/addyosmani/agent-skills.git _download_skills\n"
+            "If _download_skills already exists, update it instead:\n"
+            "  git -C _download_skills pull --ff-only"
+        )
 
     if out.exists():
         import shutil
