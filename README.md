@@ -1,8 +1,14 @@
 # skilldrift
 
+[![PyPI version](https://img.shields.io/pypi/v/skilldrift.svg)](https://pypi.org/project/skilldrift/)
+[![Python versions](https://img.shields.io/pypi/pyversions/skilldrift.svg)](https://pypi.org/project/skilldrift/)
+[![CI](https://img.shields.io/github/actions/workflow/status/OWNER/skilldrift/ci.yml?branch=main&label=ci)](https://github.com/OWNER/skilldrift/actions/workflows/ci.yml)
+
 **Stop your AI editors from disagreeing with each other.**
 
 Converters can copy a skill from Claude → Cursor (or the other way around), but real teams usually end up with **two living sources of truth** that slowly diverge. `skilldrift` is a tiny CLI that scans the places those instructions actually live and **fails CI** when the same logical bundle drifts apart.
+
+> **After you create your GitHub repo**, replace **`OWNER`** in the CI badge URL above with your username or organization (or delete that badge until then).
 
 ## What it checks
 
@@ -19,10 +25,49 @@ When two or more matched files exist and their normalized **description + body**
 
 ## Install
 
+From PyPI (after your first release):
+
+```bash
+pip install skilldrift
+```
+
+From a checkout:
+
 ```bash
 pip install .
 # or, during development
 pip install -e ".[dev]"
+```
+
+## Example session
+
+`scan` lists every matched bundle and which editor surface it came from:
+
+```text
+$ skilldrift scan examples/drift-demo
+
+Surfaces scanned: claude=1, cursor=1
+
+* api-style -> cursor:.cursor/rules/api-style.mdc, claude:.claude/skills/api-style/SKILL.md
+```
+
+`check` is the CI gate (exit code **1** when drift exists):
+
+```text
+$ skilldrift check examples/drift-demo
+skilldrift: instruction drift detected in: api-style
+  - api-style (surfaces: claude,cursor; 2 files; 2 distinct instruction payloads)
+```
+
+`diff` shows a unified diff of the instruction bodies (exit **0** — it only reports):
+
+```text
+$ skilldrift diff examples/drift-demo
+## api-style: cursor vs claude
+--- cursor:.cursor/rules/api-style.mdc (body)
++++ claude:.claude/skills/api-style/SKILL.md (body)
+@@ -1,2 +1,2 @@
+ ...
 ```
 
 ## Commands
@@ -34,13 +79,13 @@ skilldrift scan .
 # CI gate (fails on drift)
 skilldrift check .
 
-# Only fail when the slug is present in 2+ editor surfaces
+# Only fail when the same slug is present in 2+ editor surfaces
 skilldrift check . --only-cross-editor
 
 # Unified diffs for debugging
 skilldrift diff .
 
-# Slugs that only exist once (often means you forgot to mirror a skill)
+# Slugs that only exist once (often a missing mirror)
 skilldrift orphans .
 
 # JSON for dashboards / GitHub Actions summaries
@@ -91,9 +136,13 @@ Expect **`code-simplification` to fail** (intentional drift marker) and **`test-
 - uses: actions/setup-python@v5
   with:
     python-version: "3.12"
-- run: pip install skilldrift  # or pip install .
+- run: pip install skilldrift
 - run: skilldrift check .
 ```
+
+## Publishing & releases
+
+See [RELEASING.md](RELEASING.md) for PyPI trusted publishing, tagging, and the GitHub `pypi` environment.
 
 ## Why this exists
 
