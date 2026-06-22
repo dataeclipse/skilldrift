@@ -2,7 +2,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from skilldrift.discover import discover, groups_with_drift
+from skilldrift.discover import discover, groups_with_drift, summarize_coverage
+
+
+def test_readme_drift_demo_is_discoverable() -> None:
+    demo = Path(__file__).parents[1] / "examples" / "drift-demo"
+
+    found = discover(demo)
+    drift = groups_with_drift(found)
+
+    assert "api-style" in drift
+    assert summarize_coverage(found) == {"claude": 1, "codex": 1, "cursor": 1}
 
 
 def test_detects_cross_editor_drift(tmp_path: Path) -> None:
